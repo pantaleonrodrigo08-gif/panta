@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memorama</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    h1{
+        color: white;
+        margin-top: 20px;
+    }
+
+    #tablero{
+        display: grid;
+        grid-template-columns: repeat(4, 100px);
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .carta{
+        width: 100px;
+        height: 100px;
+        background: #1e3a8a;
+        color: white;
+        font-size: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        border-radius: 10px;
+        user-select: none;
+        transition: transform 0.3s;
+    }
+
+    .carta.volteada{
+        background: white;
+        color: black;
+        transform: rotateY(180deg);
+    }
+
+    #mensaje{
+        margin-top: 20px;
+        font-size: 22px;
+        color: white;
+        font-weight: bold;
+    }
+
+    button{
+        margin-top: 15px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    button:hover{
+        background: #1d4ed8;
+    }
+</style>
+</head>
+<body>
+
+<h1>🧠 Memorama</h1>
+
+<div id="tablero"></div>
+
+<div id="mensaje"></div>
+
+<button onclick="iniciarJuego()">Reiniciar Juego</button>
+
+<script>
+const simbolos = ['🍎','🍌','🍇','🍓','🍍','🥝','🍉','🍒'];
+let cartas = [];
+let primeraCarta = null;
+let segundaCarta = null;
+let bloqueado = false;
+let parejasEncontradas = 0;
+
+function mezclar(array){
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function iniciarJuego(){
+    const tablero = document.getElementById('tablero');
+    tablero.innerHTML = '';
+    document.getElementById('mensaje').textContent = '';
+
+    parejasEncontradas = 0;
+    primeraCarta = null;
+    segundaCarta = null;
+    bloqueado = false;
+
+    cartas = mezclar([...simbolos, ...simbolos]);
+
+    cartas.forEach(simbolo => {
+        const carta = document.createElement('div');
+        carta.classList.add('carta');
+        carta.dataset.simbolo = simbolo;
+        carta.textContent = '?';
+
+        carta.addEventListener('click', () => voltearCarta(carta));
+
+        tablero.appendChild(carta);
+    });
+}
+
+function voltearCarta(carta){
+
+    if(
+        bloqueado ||
+        carta.classList.contains('volteada') ||
+        carta === primeraCarta
+    ){
+        return;
+    }
+
+    carta.classList.add('volteada');
+    carta.textContent = carta.dataset.simbolo;
+
+    if(!primeraCarta){
+        primeraCarta = carta;
+        return;
+    }
+
+    segundaCarta = carta;
+    bloqueado = true;
+
+    if(
+        primeraCarta.dataset.simbolo ===
+        segundaCarta.dataset.simbolo
+    ){
+        parejasEncontradas++;
+
+        primeraCarta = null;
+        segundaCarta = null;
+        bloqueado = false;
+
+        if(parejasEncontradas === simbolos.length){
+            document.getElementById('mensaje').textContent =
+            '🎉 ¡Felicidades! Has ganado.';
+        }
+    }else{
+        setTimeout(() => {
+            primeraCarta.classList.remove('volteada');
+            segundaCarta.classList.remove('volteada');
+
+            primeraCarta.textContent = '?';
+            segundaCarta.textContent = '?';
+
+            primeraCarta = null;
+            segundaCarta = null;
+            bloqueado = false;
+        }, 1000);
+    }
+}
+
+iniciarJuego();
+</script>
+
+</body>
+</html>
